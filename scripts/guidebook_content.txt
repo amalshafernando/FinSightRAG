@@ -1,0 +1,966 @@
+Total pages: 20
+
+--- Page 1 ---
+RAG
+● FINTECH DOMAIN
+RAG SYSTEM
+MAY 2026
+FinSight RAG
+Intelligent Financial Document Intelligence System
+A production-grade Retrieval-Augmented Generation system for SEC filings, earnings transcripts & regulatory
+documents — built from beginner to professional.
+5
+Day Build
+Plan
+15+
+In-Demand
+Skills
+7
+RAG
+Concepts
+100
+%
+Real-World
+Problem
+Solo Project  Beginner to Professional  Portfolio-Ready  Recruiter Attractive
+
+
+--- Page 2 ---
+FinSight RAG
+AI/ML Project Guidebook    2026
+FinSight RAG — Intelligent Financial Document Intelligence System
+Page 2
+Table of Contents
+1.
+Problem Statement & Project Overview
+3
+2.
+System Architecture
+4
+3.
+RAG Concepts Covered
+5
+4.
+Chunking Strategies
+6
+5.
+Skills Matrix — 2026 In-Demand
+7
+6.
+Project Timeline (5-Day Plan)
+8
+7.
+Phase 1: Foundation & Data Ingestion
+9
+8.
+Phase 2: Core RAG Pipeline
+10
+9.
+Phase 3: Advanced Retrieval
+11
+10.
+Phase 4: API & Frontend
+12
+11.
+Phase 5: Evaluation & Deployment
+13
+12.
+Code Architecture & File Structure
+14
+13.
+RAGAS Evaluation Framework
+15
+14.
+Portfolio & GitHub Strategy
+16
+15.
+Learning Resources
+17
+
+
+--- Page 3 ---
+FinSight RAG
+AI/ML Project Guidebook    2026
+FinSight RAG — Intelligent Financial Document Intelligence System
+Page 3
+SECTION 1
+Problem Statement & Project Overview
+The Problem
+Retail investors, financial analysts, and compliance officers face an overwhelming volume of financial documents —
+SEC 10-K/10-Q filings, earnings call transcripts, FINRA/SEC regulatory notices, and market research. Extracting
+actionable insights requires hours of manual reading. Existing solutions are either locked behind expensive
+Bloomberg/Refinitiv terminals (>$25,000/year) or produce hallucinated answers without citations.
+■ Real Cost: A financial analyst spends 4-6 hours per company reading quarterly filings. FinSight RAG reduces this to
+under 10 minutes with cited, accurate answers.
+The Solution: FinSight RAG
+FinSight RAG is a production-grade Retrieval-Augmented Generation system that ingests financial documents, stores
+them in a vector database, and answers natural language queries with grounded, cited responses. Users can ask
+questions like:
+ "What were Apple's main risk factors in their 2024 10-K?"
+ "How did JPMorgan's net interest income change between Q3 and Q4 2024?"
+ "What did the CEO say about AI investment in the earnings call?"
+ "Summarize the key regulatory changes from the latest FINRA notice."
+Why This Project for Your Career
+✓ Fintech RAG is hot
+Every major bank and fintech (JPMorgan, Goldman, Stripe, Plaid) is actively
+hiring RAG/LLM engineers. This domain-specific project signals real-world
+value.
+✓ End-to-end ownership
+You build the full stack: data → embedding → retrieval → LLM → API → UI →
+evaluation → deployment. This is exactly what senior ML engineers own.
+✓ Measurable results
+RAGAS evaluation gives you quantifiable metrics (faithfulness 0.84, context
+recall 0.79) you can put on your resume — recruiters love numbers.
+✓ Open-source ready
+A well-documented GitHub repo with a demo GIF becomes a portfolio anchor
+that gets shared in ML communities.
+Tech Stack at a Glance
+LLM
+OpenAI GPT-4o
+EMBEDDINGS
+text-embedding-3-small
+VECTOR DB
+ChromaDB → Pinecone
+FRAMEWORK
+LangChain + LlamaIndex
+API
+FastAPI
+UI
+Streamlit
+EVAL
+RAGAS + LangSmith
+DEPLOY
+Docker + GitHub Actions
+
+
+--- Page 4 ---
+FinSight RAG
+AI/ML Project Guidebook    2026
+FinSight RAG — Intelligent Financial Document Intelligence System
+Page 4
+SECTION 2
+System Architecture
+The system is composed of four layers: data sources, an ingestion pipeline (offline), a query pipeline (online), and
+deployment interfaces. Evaluation runs as a separate offline process against a test question set.
+DATA SOURCES
+SEC Filings
+10-K / 10-Q
+Earnings■Transcripts
+PDF / HTML
+Market News
+RSS / API
+Regulatory■Docs
+FINRA/SEC
+INGESTION PIPELINE
+Document■Loader
+pypdf / BS4
+Text■Cleaner
+regex / NLP
+Chunker
+Recursive / Semantic
+Embedder
+text-embed-3-small
+Vector Store
+ChromaDB
+QUERY PIPELINE
+Query■Processor
+HyDE / Expand
+Retriever
+Top-K + MMR
+Re-Ranker
+CrossEncoder
+LLM■(GPT-4o)
+OpenAI API
+Response■Formatter
+Citations
+INTERFACES & EVALUATION
+FastAPI■Backend
+/query /ingest
+Streamlit■UI
+Chat Interface
+RAGAS■Eval
+Faithfulness/AR
+LangSmith■Tracing
+Observability
+Docker■Deploy
+Containerized
+Query
+ Figure 1 — FinSight RAG Full System Architecture
+ 
+RAG Query Flow (Online Path)
+When a user submits a question, the system executes a 7-step pipeline in under 3 seconds:
+User
+Query
+Step 1
+Embed
+Query
+Step 2
+Vector
+Search
+Step 3
+Re-Rank
+Chunks
+Step 4
+Prompt
+Build
+Step 5
+LLM
+Generate
+Step 6
+Cited
+Answer
+Step 7
+Natural
+language
+OpenAI
+Embeddings
+ChromaDB
+Similarity
+CrossEncoder
+Model
+Context +
+System Prompt
+GPT-4o
+Completion
+JSON with
+Sources
+ Figure 2 — Online Query Pipeline
+ 
+
+--- Page 5 ---
+FinSight RAG
+AI/ML Project Guidebook    2026
+FinSight RAG — Intelligent Financial Document Intelligence System
+Page 5
+Key Design Decisions
+Two-stage retrieval: First retrieve top-20 chunks by cosine similarity, then re-rank to top-5 using a CrossEncoder
+model. This dramatically improves precision without sacrificing recall.
+HyDE (Hypothetical Document Embeddings): Generate a hypothetical answer to the query, embed it, then use
+THAT embedding for retrieval. Closes the gap between question and answer embedding spaces.
+Metadata filtering: Every chunk stores ticker symbol, doc type, fiscal year, and section. Users can filter: 'only from
+AAPL 10-K 2024'.
+Citation-aware prompting: The system prompt forces the LLM to only reference context and cite [Source N] for
+every claim — critical for financial accuracy.
+ChromaDB first, Pinecone in Phase 5: Start local with ChromaDB for fast iteration. Swap to Pinecone in Phase 5 to
+demonstrate cloud-scale production readiness.
+
+
+--- Page 6 ---
+FinSight RAG
+AI/ML Project Guidebook    2026
+FinSight RAG — Intelligent Financial Document Intelligence System
+Page 6
+SECTION 3
+RAG Concepts Covered
+1
+Naive RAG
+Baseline: embed → store → retrieve → generate. You build this first to establish a benchmark
+before optimizing.
+2
+Advanced RAG (Pre-retrieval)
+Query expansion, HyDE, step-back prompting — transform the user query to improve retrieval
+quality.
+3
+Advanced RAG (Post-retrieval)
+Re-ranking with CrossEncoder, context compression (LLMLingua), lost-in-the-middle mitigation.
+4
+Modular RAG
+Swap components independently: change embedder, vector DB, or LLM without rewriting the
+pipeline. LangChain LCEL enables this.
+5
+Self-RAG
+The LLM decides whether retrieval is needed (retrieval token), critiques retrieved docs (ISREL
+token), and validates its own output (ISSUP/ISUSE tokens).
+6
+CRAG (Corrective RAG)
+When retrieved docs are scored as low-relevance, trigger a web search fallback. Useful for very
+recent earnings.
+7
+RAG Fusion
+Generate multiple query variants, retrieve for each, then merge with Reciprocal Rank Fusion (RRF).
+Reduces retrieval variance.
+■ Learning Path: Implement each pattern in order. After Phase 2, you have Naive RAG. After Phase 3, you add HyDE
++ Re-ranking (Advanced RAG). Modular RAG is your Phase 4 API abstraction. Self-RAG and CRAG are stretch
+goals.
+
+
+--- Page 7 ---
+FinSight RAG
+AI/ML Project Guidebook    2026
+FinSight RAG — Intelligent Financial Document Intelligence System
+Page 7
+SECTION 4
+Chunking Strategies
+Chunking is the most underrated variable in RAG quality. Wrong chunk size leads to either too-sparse context (missing
+info) or too-noisy context (hallucinations). You will experiment with all strategies below and measure RAGAS scores for
+each.
+Strategy
+Best For
+Chunk Size
+Overlap
+Pros / Cons
+Fixed Size
+Long PDFs, filings
+512-1024
+tokens
+10-15%
+Fast; may split sentences
+Recursive
+Character
+General text
+256-512 tokens
+10-20%
+Respects natural splits; LangChain
+default
+Semantic
+Splitter
+Dense financial
+text
+Variable
+Adaptive
+Best quality; slower to build
+Sentence
+Window
+Q&A; with context
+1-3 sentences
+±2 sente
+nces
+Great for citations; many chunks
+Parent-Child
+(HiRAG)
+Multi-level queries
+Parent 2048,
+Child 256
+None
+Rich context; more complex setup
+Recommended Strategy for FinSight
+Start with Recursive Character (Phase 2, 512 tokens, 10% overlap) as your baseline. In Phase 3, implement Sentence
+Window chunking for better citation quality. For the production version, use Parent-Child (HiRAG) where broad
+summary queries retrieve parent chunks and specific fact queries retrieve child chunks.
+LangChain Chunking Code
+from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_experimental.text_splitter import SemanticChunker
+from langchain_openai import OpenAIEmbeddings
+# Phase 2: Baseline — Recursive Character
+splitter = RecursiveCharacterTextSplitter(
+chunk_size=512,
+chunk_overlap=50,
+separators=["\n\n", "\n", ". ", " ", ""]
+)
+# Phase 3: Advanced — Semantic Chunker
+semantic_splitter = SemanticChunker(
+OpenAIEmbeddings(model="text-embedding-3-small"),
+breakpoint_threshold_type="percentile",
+breakpoint_threshold_amount=95
+)
+
+
+--- Page 8 ---
+FinSight RAG
+AI/ML Project Guidebook    2026
+FinSight RAG — Intelligent Financial Document Intelligence System
+Page 8
+SECTION 5
+Skills Matrix — 2026 In-Demand
+Every skill below is directly evidenced in your codebase. When a recruiter reviews your GitHub, they see each
+technology in production-quality context, not toy examples.
+Skill / Technology
+Where Used
+Demand Level
+Phase
+Python 3.11+
+All components
+★★★★★
+All
+LangChain / LlamaIndex
+Ingestion & query pipeline
+★★★★★
+2, 3
+OpenAI API (GPT-4o)
+LLM generation
+★★★★★
+3
+Vector DB — ChromaDB
+Embedding storage
+★★★★★
+2
+Vector DB — Pinecone
+Production upgrade
+★★★★★
+5
+FastAPI
+REST API layer
+★★★★■
+4
+Streamlit
+Frontend chat UI
+★★★★■
+4
+HuggingFace Transformers
+Re-ranking model
+★★★★■
+3
+Prompt Engineering
+System prompts, HyDE
+★★★★★
+3
+RAGAS Framework
+RAG evaluation
+★★★★■
+5
+LangSmith
+Tracing & observability
+★★★★■
+5
+Docker + Docker Compose
+Containerization
+★★★★★
+5
+SEC EDGAR API
+Data ingestion
+★★★■■
+1
+pydantic v2
+Data validation
+★★★★■
+4
+pytest
+Testing
+★★★★■
+5
+Resume Impact Statement
+■ Suggested resume bullet: "Built a production-grade Retrieval-Augmented Generation system for financial document
+intelligence (SEC filings, earnings transcripts) achieving RAGAS faithfulness of 0.84 and context recall of 0.79. Stack:
+Python, LangChain, OpenAI GPT-4o, ChromaDB, FastAPI, Streamlit, Docker. Full evaluation pipeline with LangSmith
+observability."
+
+
+--- Page 9 ---
+FinSight RAG
+AI/ML Project Guidebook    2026
+FinSight RAG — Intelligent Financial Document Intelligence System
+Page 9
+SECTION 6
+Project Timeline — 5-Day Build Plan
+Total estimated effort: 22-26 hours over 5 days. Each day produces a concrete, runnable deliverable. You never end a
+day with a broken system.
+Phase
+Focus
+Time
+Key Deliverables
+1
+Foundation Setup
+Day 1 (4-5 hrs)
+Dev environment, SEC data pipeline, ChromaDB
+setup, basic ingestion
+2
+Core RAG Pipeline
+Day 2 (5-6 hrs)
+LangChain chains, embedding store, first retrieval,
+prompt engineering
+3
+Advanced Retrieval
+Day 3 (4-5 hrs)
+Re-ranking, HyDE query expansion, MMR, hybrid
+search experiments
+4
+API & Frontend
+Day 4 (4-5 hrs)
+FastAPI endpoints, Streamlit chat UI, streaming
+responses, error handling
+5
+Eval & Production
+Day 5 (4-5 hrs)
+RAGAS evaluation, LangSmith tracing, Docker,
+README, GitHub Actions
+
+
+--- Page 10 ---
+FinSight RAG
+AI/ML Project Guidebook    2026
+FinSight RAG — Intelligent Financial Document Intelligence System
+Page 10
+SECTION 7
+Phase 1: Foundation & Data Ingestion
+ Day 1  4-5 hrs
+ 
+Goals
+Working SEC data ingestion pipeline. ChromaDB running locally. 10+ company filings embedded and searchable.
+Environment Setup
+# Create project structure
+mkdir finsight-rag && cd finsight-rag
+python -m venv venv && source venv/bin/activate
+# Install core dependencies
+pip install langchain langchain-openai langchain-community
+pip install chromadb sentence-transformers openai
+pip install fastapi uvicorn streamlit pydantic
+pip install ragas langsmith pypdf beautifulsoup4 requests
+# Set environment variables
+export OPENAI_API_KEY='sk-...'
+export LANGCHAIN_API_KEY='ls__...'
+export LANGCHAIN_TRACING_V2=true
+SEC EDGAR Data Ingestion
+EDGAR provides free access to all SEC filings. The Full-Text Search API lets you query by ticker, form type, and date
+range. Start with 5 companies, 2 filings each (10-K + latest 10-Q).
+import requests
+from pathlib import Path
+class SECDataIngester:
+BASE_URL = "https://data.sec.gov/submissions"
+EFTS_URL = "https://efts.sec.gov/LATEST/search-index"
+def get_filings(self, ticker: str, form_type: str = '10-K', limit: int = 2):
+"""Fetch filing URLs from EDGAR for a given ticker."""
+# 1. Get CIK from ticker
+url = f"https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany"
+url += f"&CIK;={ticker}&type;={form_type}&dateb;=&owner;=include&count;={limit}"
+url += "&search;_text=&output;=atom"
+# 2. Parse response and return filing document URLs
+# 3. Download and save to data/raw/{ticker}/
+...
+def download_filing(self, url: str, save_path: Path) -> Path:
+"""Download a filing document and save locally."""
+response = requests.get(url, headers={'User-Agent': 'YourName email@example.com'})
+save_path.write_bytes(response.content)
+return save_path
+Day 1 Deliverable
+■ By end of Day 1: Run python scripts/ingest.py --tickers AAPL MSFT GOOGL JPM GS and see 'Successfully
+embedded 847 chunks from 10 documents' in your terminal.
+
+
+--- Page 11 ---
+FinSight RAG
+AI/ML Project Guidebook    2026
+FinSight RAG — Intelligent Financial Document Intelligence System
+Page 11
+SECTION 8
+Phase 2: Core RAG Pipeline
+ Day 2  5-6 hrs
+ 
+Goals
+End-to-end RAG chain that answers financial questions. First RAGAS baseline scores. Prompt engineering for
+citation-aware responses.
+LangChain LCEL RAG Chain
+from langchain_core.runnables import RunnablePassthrough, RunnableLambda
+from langchain_core.output_parsers import StrOutputParser
+from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from langchain_chroma import Chroma
+from langchain_core.prompts import ChatPromptTemplate
+SYSTEM_PROMPT = '''You are a financial analyst assistant. Answer ONLY using
+the provided context. Cite sources as [Source N] for every claim.
+If the context doesn't contain the answer, say so explicitly.
+Never hallucinate financial data.'''
+def build_rag_chain(persist_dir: str = './chroma_db'):
+embeddings = OpenAIEmbeddings(model='text-embedding-3-small')
+vectorstore = Chroma(persist_directory=persist_dir,
+embedding_function=embeddings)
+retriever = vectorstore.as_retriever(search_type='mmr',
+search_kwargs={'k': 8, 'fetch_k': 20})
+llm = ChatOpenAI(model='gpt-4o', temperature=0, streaming=True)
+prompt = ChatPromptTemplate.from_messages([
+("system", SYSTEM_PROMPT),
+("human", "Context:\n{context}\n\nQuestion: {question}"),
+])
+chain = (
+{'context': retriever | format_docs, 'question': RunnablePassthrough()}
+| prompt | llm | StrOutputParser()
+)
+return chain
+Day 2 Deliverable
+■ By end of Day 2: Run python query.py and get a cited answer like 'Apple's main risk factors include supply chain
+concentration [Source 1] and geopolitical risks in China [Source 2]...' with RAGAS baseline: faithfulness ~0.65.
+
+
+--- Page 12 ---
+FinSight RAG
+AI/ML Project Guidebook    2026
+FinSight RAG — Intelligent Financial Document Intelligence System
+Page 12
+SECTION 9
+Phase 3: Advanced Retrieval Techniques
+ Day 3  4-5 hrs
+ 
+Goals
+Improve RAGAS faithfulness from ~0.65 to ~0.84 through HyDE, re-ranking, and context compression. These are the
+techniques that separate junior from senior RAG engineers.
+HyDE — Hypothetical Document Embeddings
+from langchain.retrievers import HyDERetriever
+from langchain_openai import ChatOpenAI
+def build_hyde_retriever(vectorstore):
+# Step 1: LLM generates a hypothetical answer
+# Step 2: Embed the hypothetical answer (not the question!)
+# Step 3: Retrieve chunks similar to the hypothetical answer
+# Result: Retrieves semantically richer, answer-like content
+hyde_retriever = HyDERetriever.from_llm(
+retriever=vectorstore.as_retriever(search_kwargs={'k': 10}),
+llm=ChatOpenAI(model='gpt-4o-mini', temperature=0.2),
+prompt_template='Write a concise financial analysis paragraph that would
+answer this question: {QUESTION}',
+)
+return hyde_retriever
+CrossEncoder Re-Ranking
+from sentence_transformers import CrossEncoder
+class FinancialReranker:
+def __init__(self, model="cross-encoder/ms-marco-MiniLM-L-6-v2"):
+self.model = CrossEncoder(model)
+def rerank(self, query: str, docs: list, top_k: int = 5) -> list:
+pairs = [(query, doc.page_content) for doc in docs]
+scores = self.model.predict(pairs)
+ranked = sorted(zip(scores, docs), key=lambda x: x[0], reverse=True)
+return [doc for _, doc in ranked[:top_k]]
+# Usage in pipeline:
+# retrieved_docs = retriever.invoke(query) # top-20
+# reranked_docs = reranker.rerank(query, retrieved_docs, top_k=5)
+Day 3 Deliverable
+■ By end of Day 3: RAGAS evaluation shows faithfulness improved to ~0.84 vs ~0.65 baseline. You have a
+comparison table showing naive vs HyDE vs HyDE+rerank scores.
+
+
+--- Page 13 ---
+FinSight RAG
+AI/ML Project Guidebook    2026
+FinSight RAG — Intelligent Financial Document Intelligence System
+Page 13
+SECTION 10
+Phase 4: FastAPI Backend & Streamlit UI
+ Day 4  4-5 hrs
+ 
+FastAPI Application
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+from fastapi.responses import StreamingResponse
+app = FastAPI(title='FinSight RAG API', version='1.0')
+class QueryRequest(BaseModel):
+question: str
+ticker_filter: str | None = None
+doc_type: str | None = None # '10-K', '10-Q', 'transcript'
+top_k: int = 5
+class QueryResponse(BaseModel):
+answer: str
+sources: list[dict]
+faithfulness_hint: float | None = None
+@app.post('/query', response_model=QueryResponse)
+async def query_documents(request: QueryRequest):
+try:
+result = rag_chain.invoke({
+'question': request.question,
+'filter': {'ticker': request.ticker_filter}
+})
+return QueryResponse(answer=result['answer'], sources=result['sources'])
+except Exception as e:
+raise HTTPException(status_code=500, detail=str(e))
+@app.post('/ingest')
+async def ingest_documents(tickers: list[str]):
+'''Trigger document ingestion for given ticker list.'''
+...
+Streamlit Chat Interface (Key Snippet)
+import streamlit as st
+import requests
+st.set_page_config(page_title="FinSight RAG", page_icon="■", layout="wide")
+with st.sidebar:
+ticker = st.selectbox("Company Filter", ["All", "AAPL", "MSFT", "JPM", "GS"])
+doc_type = st.selectbox("Doc Type", ["All", "10-K", "10-Q", "Transcript"])
+if "messages" not in st.session_state:
+st.session_state.messages = []
+for msg in st.session_state.messages:
+with st.chat_message(msg["role"]):
+st.markdown(msg["content"])
+if prompt := st.chat_input("Ask about any financial document..."):
+response = requests.post("http://localhost:8000/query",
+json={"question": prompt, "ticker_filter": ticker})
+answer = response.json()["answer"]
+
+
+--- Page 14 ---
+FinSight RAG
+AI/ML Project Guidebook    2026
+FinSight RAG — Intelligent Financial Document Intelligence System
+Page 14
+# Display with source expander
+with st.expander("■ Sources"):
+for src in response.json()["sources"]:
+st.write(src)
+
+
+--- Page 15 ---
+FinSight RAG
+AI/ML Project Guidebook    2026
+FinSight RAG — Intelligent Financial Document Intelligence System
+Page 15
+SECTION 11
+Phase 5: Evaluation, Docker & Deployment
+ Day 5  4-5 hrs
+ 
+RAGAS Evaluation Setup
+from ragas import evaluate
+from ragas.metrics import (faithfulness, answer_relevancy,
+context_precision, context_recall)
+from datasets import Dataset
+# Prepare test dataset (create 20-30 Q&A; pairs manually)
+test_data = {
+"question": ["What were Apple revenue risks in 2024?", ...],
+"answer": [rag_chain.invoke(q) for q in questions],
+"contexts": [retriever.invoke(q) for q in questions],
+"ground_truth": ["Apple cited supply chain...", ...]
+}
+dataset = Dataset.from_dict(test_data)
+results = evaluate(
+dataset=dataset,
+metrics=[faithfulness, answer_relevancy, context_precision, context_recall]
+)
+print(results) # faithfulness: 0.84, answer_relevancy: 0.79, ...
+results.to_pandas().to_csv('eval/ragas_results.csv')
+Docker Compose
+# docker-compose.yml
+services:
+api:
+build: .
+ports: ['8000:8000']
+environment:
+- OPENAI_API_KEY=${OPENAI_API_KEY}
+volumes: ['./chroma_db:/app/chroma_db']
+command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+ui:
+build: ./ui
+ports: ['8501:8501']
+depends_on: [api]
+command: streamlit run app.py --server.port 8501
+Day 5 Deliverable
+■ By end of Day 5: docker-compose up launches the full system. GitHub repo has RAGAS scores in README,
+LangSmith traces linked, and a demo GIF of the Streamlit interface.
+
+
+--- Page 16 ---
+FinSight RAG
+AI/ML Project Guidebook    2026
+FinSight RAG — Intelligent Financial Document Intelligence System
+Page 16
+SECTION 12
+Code Architecture & File Structure
+finsight-rag/
+■■■ app/
+■ ■■■ __init__.py
+■ ■■■ main.py # FastAPI application
+■ ■■■ config.py # Settings via pydantic BaseSettings
+■ ■■■ pipeline/
+■ ■ ■■■ ingestion.py # Document loading & chunking
+■ ■ ■■■ embedder.py # Embedding wrapper (easy to swap)
+■ ■ ■■■ retriever.py # Retrieval + re-ranking logic
+■ ■ ■■■ generator.py # LLM chain + prompt templates
+■ ■ ■■■ reranker.py # CrossEncoder re-ranking
+■ ■■■ models/
+■ ■■■ request.py # Pydantic request/response models
+■ ■■■ chunk.py # DocumentChunk model with metadata
+■■■ ui/
+■ ■■■ app.py # Streamlit chat interface
+■■■ scripts/
+■ ■■■ ingest.py # CLI: python scripts/ingest.py --tickers AAPL
+■ ■■■ evaluate.py # CLI: python scripts/evaluate.py
+■■■ data/
+■ ■■■ raw/ # Downloaded SEC filings
+■ ■■■ processed/ # Cleaned text
+■■■ eval/
+■ ■■■ test_questions.json # 25 Q&A; pairs for evaluation
+■ ■■■ ragas_results.csv # Evaluation outputs
+■■■ tests/
+■ ■■■ test_ingestion.py
+■ ■■■ test_retrieval.py
+■ ■■■ test_api.py
+■■■ notebooks/
+■ ■■■ 01_data_exploration.ipynb
+■ ■■■ 02_chunking_experiments.ipynb
+■ ■■■ 03_ragas_analysis.ipynb
+■■■ chroma_db/ # Local vector store (gitignored)
+■■■ Dockerfile
+■■■ docker-compose.yml
+■■■ requirements.txt
+■■■ .env.example
+■■■ README.md # With demo GIF + RAGAS scores
+
+
+--- Page 17 ---
+FinSight RAG
+AI/ML Project Guidebook    2026
+FinSight RAG — Intelligent Financial Document Intelligence System
+Page 17
+SECTION 13
+RAGAS Evaluation Framework
+RAGAS (Retrieval-Augmented Generation Assessment) provides reference-free evaluation metrics. You create ~25
+test questions manually from your documents, then RAGAS scores your pipeline automatically. These numbers go
+directly on your resume.
+Metric
+Measures
+Target
+Formula / Notes
+Faithfulness
+Answer grounded in context
+> 0.80
+% claims verifiable from retrieved chunks
+Answer Relevancy
+Answer relevant to question
+> 0.75
+Cosine sim of generated Q vs original Q
+Context Precision
+Retrieved docs are relevant
+> 0.70
+Precision@K of retrieved chunks
+Context Recall
+All needed info retrieved
+> 0.70
+% ground truth covered by context
+Answer Correctness
+Factual accuracy vs ground truth
+> 0.65
+F1 of claims + semantic similarity
+Expected Score Progression
+Configuration
+Faithfulness
+Answer Rel.
+Context Prec.
+Context Recall
+Naive RAG (baseline)
+0.62
+0.68
+0.55
+0.61
++ MMR retrieval
+0.68
+0.71
+0.62
+0.65
++ HyDE
+0.76
+0.75
+0.71
+0.72
++ CrossEncoder re-rank
+0.84
+0.79
+0.78
+0.76
++ Semantic chunking
+0.87
+0.81
+0.81
+0.79
+Note: These are realistic targets, not guarantees. Actual scores depend on document quality and question complexity. The progression itself
+is the learning.
+
+
+--- Page 18 ---
+FinSight RAG
+AI/ML Project Guidebook    2026
+FinSight RAG — Intelligent Financial Document Intelligence System
+Page 18
+SECTION 14
+Portfolio & GitHub Strategy
+GitHub README Must-Haves
+ ■ Demo GIF (15-30 sec recording of Streamlit asking 3 questions) — use LICEcap/Kap
+ ■ RAGAS scores table in a highlighted callout box at the top
+ ■■ Architecture diagram (export from draw.io or use Mermaid)
+ ■ One-command setup: docker-compose up and working URL
+ ■ Clean project structure section with what each folder does
+ ■ API reference showing /query and /ingest endpoints with examples
+ ■ Limitations section (shows engineering maturity: 'known issue: X')
+ ■■ Roadmap section (Self-RAG, multi-modal, streaming citations)
+LinkedIn Announcement Template
+■ Just shipped FinSight RAG — an open-source RAG system for SEC filings and earnings transcripts. Ask natural
+language questions about any company's financials and get cited answers in seconds. Built with LangChain, GPT-4o,
+ChromaDB, and FastAPI. RAGAS faithfulness: 0.84. GitHub link in comments. #RAG #LLM #Fintech #AI
+Stretch Goals (After 5 Days)
+Earnings Alert Bot: Cron job that ingests new filings, runs queries, and sends Slack alerts — adds async +
+scheduling skills
+Multi-modal: Parse charts and tables from PDFs using GPT-4o vision — very high demand in 2026
+Self-RAG: Add ISREL/ISSUP tokens to let the LLM decide if retrieval is sufficient — demonstrates research
+awareness
+LangGraph Agent: Wrap the RAG chain in a LangGraph agent that can call external tools (yfinance, news API) —
+agentic AI is the hottest 2026 trend
+Pinecone Serverless: Migrate from ChromaDB to Pinecone serverless — shows production scalability mindset
+
+
+--- Page 19 ---
+FinSight RAG
+AI/ML Project Guidebook    2026
+FinSight RAG — Intelligent Financial Document Intelligence System
+Page 19
+SECTION 15
+Learning Resources
+Resource
+Type
+Link / Notes
+LangChain RAG Tutorial
+Docs
+python.langchain.com/docs/tutorials/rag
+LlamaIndex RAG Guide
+Docs
+docs.llamaindex.ai/en/stable/
+RAGAS Evaluation
+Library
+docs.ragas.io — evaluation metrics
+ChromaDB Getting Started
+Docs
+docs.trychroma.com
+Pinecone Quickstart
+Docs
+docs.pinecone.io/guides/get-started
+OpenAI Embeddings Guide
+Docs
+platform.openai.com/docs/guides/embeddings
+SEC EDGAR Full-Text Search
+API
+efts.sec.gov/LATEST/search-index
+FastAPI Tutorial
+Docs
+fastapi.tiangolo.com/tutorial
+Streamlit Chat Elements
+Docs
+docs.streamlit.io/develop/api-reference/chat
+HuggingFace cross-encoder
+Model
+huggingface.co/cross-encoder/ms-marco-MiniLM-L-6-v2
+LangSmith
+Platform
+smith.langchain.com — free tier available
+RAG Survey Paper (2024)
+Paper
+arxiv.org/abs/2312.10997
+Advanced RAG Techniques
+Blog
+towardsdatascience.com — search 'advanced RAG'
+FinGPT GitHub
+Repo
+github.com/AI4Finance-Foundation/FinGPT
+Quick-Reference Cheatsheet
+ChromaDB local start
+chroma run --path ./chroma_db
+Run FastAPI dev server
+uvicorn app.main:app --reload
+Run Streamlit UI
+streamlit run ui/app.py
+Ingest filings
+python scripts/ingest.py --tickers AAPL MSFT JPM
+Run RAGAS eval
+python scripts/evaluate.py --config eval/test_questions.json
+Build Docker image
+docker-compose build
+Launch full stack
+docker-compose up -d
+Check LangSmith traces
+open https://smith.langchain.com
+Flush ChromaDB
+python -c "import chromadb; chromadb.Client().reset()"
+Cost estimate (5 days)
+~$3-8 OpenAI API (use gpt-4o-mini for dev, gpt-4o for eval)
+■ Cost Control Tip: Use gpt-4o-mini (10x cheaper) during all development and debugging. Only switch to gpt-4o for
+the final RAGAS evaluation run and demo. 5-day dev cost should stay under $8 total.
+
+
+--- Page 20 ---
+FinSight RAG
+AI/ML Project Guidebook    2026
+FinSight RAG — Intelligent Financial Document Intelligence System
+Page 20
+You now have everything you need to build, evaluate, and present a production-grade RAG system that will
+stand out in any technical interview. The key insight is that FinSight is not a tutorial project — it solves a real
+problem (expensive financial document analysis), uses real data (SEC EDGAR), and produces measurable
+ results (RAGAS scores). Good luck!
+ FinSight RAG Guidebook  Created May 2026  For Personal Use
+ 
