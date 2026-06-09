@@ -1,51 +1,88 @@
-from dotenv import load_dotenv
-from docling.document_converter import DocumentConverter
-from pathlib import Path
-import os
+import requests
+from app.config import settings
+from supabase import create_client
 
-# Load environment variables
-load_dotenv()
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-PDF_PATH = os.getenv("PDF_PATH")
-OUTPUT_DIR = os.getenv("OUTPUT_DIR")
 
-if not PDF_PATH:
-    raise ValueError("PDF_PATH not found in .env file")
+# create a Supabase client defensively
+supabase = None
+supabase_key = settings.SUPABASE_KEY_RESOLVED
+if settings.SUPABASE_URL and supabase_key:
+    try:
+        supabase = create_client(settings.SUPABASE_URL, supabase_key)
+    except Exception as e:
+        print(f"Error creating Supabase client: {e}")
 
-if not OUTPUT_DIR:
-    raise ValueError("OUTPUT_DIR not found in .env file")
 
-# Convert OUTPUT_DIR string to Path object
-OUTPUT_DIR = Path(OUTPUT_DIR)
+def fetch_sec_filing(ticker: str):
+    """
+    This function attempts to fetch data from the SEC API.
+    As a beginner, this is 'sugar-free' simple code.
+    """
+    # Required Headers for SEC EDGAR API (Important for system identification)
+    headers = {
+        "User-Agent": "MyFinSightProject/1.0 (contact@anne.com)"
+    }
+    
+    url = f"https://efts.sec.gov/LATEST/search-index?q={ticker}"
+    
+    try:
+        response = requests.get(url, headers=headers)
+        response.raise_for_status() # Detects if there is an error
+        return response.json()
+    except Exception as e:
+        print(f"Error fetching data: {e}")
+        return None
+    
+    
+def save_to_supabase(content: str, metadata: dict):
+    """
+    Inserts the received data into the raw_documents table.
+    """
+    if supabase is None:
+        print("Supabase client is not initialized. Skipping DB insert.")
+        return None
 
-# Create output directory if it doesn't exist
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    data = {
+        "content": content,
+        "metadata": metadata
+    }
+    
+    try:
+        response = supabase.table("raw_documents").insert(data).execute()
+        print("Data stored successfully!")
+        return response
+    except Exception as e:
+        print(f"Supabase error: {e}")
+        return None
+    
 
-print("Initializing Docling DocumentConverter...")
 
-# Initialize converter
-converter = DocumentConverter()
+def process_and_chunk_document(raw_text: str):
+    """
+    This function breaks down raw text into smaller chunks.
+    """
+    # Chunk size: Maximum number of characters in a single chunk
+    # Chunk overlap: Overlap between chunks (important to prevent context from breaking)
+    text_splitter = RecursiveCharacterTextSplitter(
+        chunk_size=1000,
+        chunk_overlap=100,
+        length_function=len,
+    )
+    
+    chunks = text_splitter.split_text(raw_text)
+    return chunks
 
-print(f"Starting conversion for: {PDF_PATH}")
-print("⚡ Note: For 1500-2000 pages, this will take some time and heavy RAM usage.")
+# Usage:
+# chunks = process_and_chunk_document("Text of a long financial report...")
+# print(f"Total number of chunks: {len(chunks)}")
 
-try:
-    # Convert PDF
-    result = converter.convert(PDF_PATH)
-    document = result.document
-
-    # 1. Export to Markdown
-    print("Exporting content to Markdown...")
-    markdown_content = document.export_to_markdown()
-
-    with open(OUTPUT_DIR / "output.md", "w", encoding="utf-8") as f:
-        f.write(markdown_content)
-
-    # 2. Export to Lossless JSON
-    print("Exporting structure to JSON...")
-    document.save_as_json(OUTPUT_DIR / "output.json")
-
-    print(f"🎉 PDF parsed and exported successfully to: {OUTPUT_DIR}")
-
-except Exception as e:
-    print(f"❌ An error occurred during parsing: {e}")
+# Testing
+if __name__ == "__main__":
+    print("Testing data ingestion pipeline...")
+    print("This module provides:")
+    print("  - fetch_sec_filing(ticker): Fetch data from SEC")
+    print("  - save_to_supabase(content, metadata): Store raw documents")
+    print("  - process_and_chunk_document(raw_text): Split into chunks")
+    print("\nUse scripts/ingest.py for full pipeline execution.")

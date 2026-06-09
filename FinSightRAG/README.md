@@ -1,2 +1,0 @@
-# FinSightRAG
-FinSightRAG

@@ -1,24 +1,26 @@
-from pydantic_settings import BaseSettings
-from pydantic import Field
+# pyrefly: ignore [missing-import]
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from pathlib import Path
+from typing import Optional
 
+class Settings(BaseSettings):
+    gemma_api_key: str
+    SUPABASE_URL: str
+    SUPABASE_SERVICE_KEY: Optional[str] = None
+    supabase_key: Optional[str] = None
+    EMBED_MODEL_NAME: str = "nomic-ai/nomic-embed-text-v1.5"
+    EMBED_DEVICE: str = "cpu"
 
-class AppConfig(BaseSettings):
-    # API Keys
-    gemma_api_key: str = Field(..., env="gemma_api_key")
+    model_config = SettingsConfigDict(
+        env_file=Path(__file__).resolve().parent.parent / ".env",
+        extra="ignore"
+    )
     
-    # LangChain Tracing
-    langchain_tracing_v2: bool = Field(False, env="LANGCHAIN_TRACING_V2")
-    
-    # Paths for data storage
-    raw_data_path: Path = Field(Path("data/raw"), env="RAW_DATA_PATH")
-    processed_data_path: Path = Field(Path("data/processed"), env="PROCESSED_DATA_PATH")
-    chroma_db_path: Path = Field(Path("chroma_db"), env="CHROMA_DB_PATH")
-
-    class Config:
-        env_file = ".env"
-        env_file_encoding = "utf-8"
+    # add to Settings class in app/config.py (optional)
+    @property
+    def SUPABASE_KEY_RESOLVED(self) -> str:
+        return self.supabase_key or self.SUPABASE_SERVICE_KEY or ""
 
 
-# Example usage
-config = AppConfig()
+
+settings = Settings()
